@@ -147,17 +147,17 @@ if (bookingType === "account") {
       phone: paxPhone, 
       email: paxEmail, 
       pickup: { 
-        address: pickup.address,
+        address: pickup.premiseValue ? `${pickup.premise} | ${pickup.premiseValue}: ${pickup.address}` : pickup.address,
         postcode: pickup.postcode, 
         latitude: pickup.latitude, 
-        longitude: pickup.longitude, 
+        longitude: pickup.longitude,
         usedWhat3Words: pickup.usedWhat3Words
       }, 
       dropoff: { 
-        address: dropoff.address,
+        address: dropoff.premiseValue ? `${dropoff.premise} | ${dropoff.premiseValue}: ${dropoff.address}` : dropoff.address,
         postcode: dropoff.postcode, 
         latitude: dropoff.latitude, 
-        longitude: dropoff.longitude, 
+        longitude: dropoff.longitude,
         usedWhat3Words: dropoff.usedWhat3Words
       }, 
       via: via, 
@@ -182,14 +182,15 @@ if (bookingType === "account") {
       phone: paxPhone, 
       email: paxEmail, 
       pickup: { 
-        address: pickup.address,
+        address: pickup.premiseValue ? `${pickup.premise} | ${pickup.premiseValue}: ${pickup.address}` : pickup.address,
         postcode: pickup.postcode, 
         latitude: pickup.latitude, 
         longitude: pickup.longitude, 
+        premise: pickup.premiseValue,
         usedWhat3Words: pickup.usedWhat3Words
       }, 
       dropoff: { 
-        address: dropoff.address,
+        address: dropoff.premiseValue ? `${dropoff.premise} | ${dropoff.premiseValue}: ${dropoff.address}` : dropoff.address,
         postcode: dropoff.postcode, 
         latitude: dropoff.latitude, 
         longitude: dropoff.longitude, 

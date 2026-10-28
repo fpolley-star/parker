@@ -4,7 +4,7 @@ import { withSupabase } from "npm:@supabase/server@^1";
 export default {
   fetch: withSupabase({ auth: ["user"] }, async (req, ctx) => {
     // ctx.userClaims = { id, email, role, ... }
-    const { loginID } = await req.json().catch(() => ({}));
+    const { loginID, activeJobs } = await req.json().catch(() => ({}));
     const p_user_id = ctx.userClaims?.id;
 
     const { data: queryLogin, error:  queryLogin_error } = await ctx.supabaseAdmin
@@ -64,7 +64,7 @@ export default {
 
 
     // Main Action
-
+/*
     const jobHistoryBodyAvtive = {
       "version": "2.0",
       "search": {
@@ -93,6 +93,23 @@ export default {
       },
       "accountUsers": []
     }
+*/
+
+
+    const jobHistoryBody = {
+      "version": "2.0",
+      "search": {
+        "startEpoch": "",
+        "endEpoch": "",
+        "lastJobID": 0
+      },
+      "filter": {
+        "activeJobs": activeJobs,
+        "jobTypes": "allJobs",
+        "accUserID": 0
+      },
+      "accountUsers": []
+    }
 
     const jobHistoryUrl = "https://www.parkercorporate.co.uk/smartserver/SmartSrvISAPI.dll?jobhistory"
     const jobHistoryHeaders = {
@@ -100,6 +117,14 @@ export default {
         "Authorization": `Bearer ${token}`
       }
 
+      const myJobHistory = await fetch(jobHistoryUrl, {
+        method: 'POST',
+        headers: jobHistoryHeaders,
+        body: JSON.stringify(jobHistoryBody) 
+      })
+      const myJobs = await myJobHistory.json() || [];
+
+/*
      const [jobHistoryActiveResult, jobHistoryResult] = await Promise.all([
       fetch(jobHistoryUrl, {
         method: 'POST',
@@ -118,10 +143,12 @@ export default {
       ...jobHistoryActiveResult.history,
       ...jobHistoryResult.history
     ]
-    
+  */
+
+
     return Response.json({ 
       ok: true,
-      jobs: {history: allJobs}
+      jobs: {history: myJobs.history}
     }, {
       status: 200,
       headers: {"Content-Type": "application/json" },

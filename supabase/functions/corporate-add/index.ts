@@ -21,7 +21,7 @@ export default {
     if (!payload.accountNo || !payload.username || !payload.password ) {
       console.log("Insufficient request body"); 
       return new Response(JSON.stringify({ error: "Insufficient request body" }), {
-        status: 400,
+        status: 200,
         headers: { "Content-Type": "application/json" },
       });
     }
@@ -55,28 +55,28 @@ export default {
     if (loginResult.errorCode === 16) {
       console.log("cordic authentication: invalid password"); 
       return new Response(JSON.stringify({ error: "Invalid Password" }), {
-        status: 401,
+        status: 200,
         headers: { "Content-Type": "application/json" },
       });
     }
     if (loginResult.errorCode === 18) {
       console.log("cordic authentication: invalid username"); 
       return new Response(JSON.stringify({ error: "Invalid Username" }), {
-        status: 401,
+        status: 200,
         headers: { "Content-Type": "application/json" },
       });
     }
     if (loginResult.errorCode === 11) {
       console.log("cordic authentication: invalid account number"); 
       return new Response(JSON.stringify({ error: "Invalid Account Number" }), {
-        status: 401,
+        status: 200,
         headers: { "Content-Type": "application/json" },
       });
     }
     if (loginResult.errorCode) {
       console.log("cordic authentication: invalid credentials"); 
       return new Response(JSON.stringify({ error: "Invalid credentials" }), {
-        status: 401,
+        status: 200,
         headers: { "Content-Type": "application/json" },
       });
     }

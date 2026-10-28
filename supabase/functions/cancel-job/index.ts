@@ -7,6 +7,9 @@ export default {
     const { loginID, jobID, reason } = await req.json().catch(() => ({}));
     const p_user_id = ctx.userClaims?.id;
 
+    // add in the ability to cancel multiple bookings 
+    // looping over jobIDs to cancel a return journey
+
     console.log("____________________________________");
     console.log("jobID :", jobID);
 

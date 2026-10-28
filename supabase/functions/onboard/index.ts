@@ -87,7 +87,7 @@ export default {
     }
     if (cLoginResponse.registerError === 10) {
       console.log("10 | Max Password Attempts | User Exists")
-      return new Response(JSON.stringify({ error: "Max Password Attempts", details: cLoginResponse }), {
+      return new Response(JSON.stringify({ error: "Max Attempts " + "Locked for " + cLoginResponse.lockedMins + " mins", details: cLoginResponse }), {
         status: 200,
         headers: {"Content-Type": "application/json"}
       })

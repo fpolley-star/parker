@@ -12,6 +12,8 @@ export default {
     console.log("uuid :", uuid);
     console.log("jobID :", jobID);
 
+    const notStringJobId =  Number(jobID);
+
     const { data: queryLogin, error:  queryLogin_error } = await ctx.supabaseAdmin
     .from("cordic_logins")
     .select()
@@ -71,11 +73,12 @@ export default {
     const resolveJobBody = {
       "verbVersion": "2.0",
       "uuid": uuid,
-      "job": jobID,
+      "job": notStringJobId,
       "checkFavouritePlaces": true,
       "track": true,
       "route": true
     }
+    console.log("resolveJobBody; ", resolveJobBody)
 
     const resolveJob = await fetch("https://www.parkercorporate.co.uk/smartserver/SmartSrvISAPI.dll?resolvestatus", {
       method: 'POST',
@@ -87,6 +90,7 @@ export default {
   })
 
     const resolveJobResult = await resolveJob.json()
+    console.log("resolveJobResult; ", resolveJobResult)
     
     return Response.json({ 
       ok: true, 
