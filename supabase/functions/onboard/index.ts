@@ -33,7 +33,7 @@ export default {
     }
     const cordic_hello_request_body = {
       "verbVersion": "1.0",
-      "virtualDirectory": "Consumer"
+      "virtualDirectory": "iospassengerApp"
     };
 
 // say hello to cordic
@@ -55,7 +55,6 @@ export default {
     };
 
     const helloToken = taurusResult?.jwt;
-    console.log("taurusHello", taurusResult?.jwt)
 
 
 
@@ -114,8 +113,6 @@ export default {
       })
     }
 
-    console.log("Cordic Login", cLoginResponse)
-
 
     const {data: foundUser, error: foundUser_error} = await supabaseAdmin.rpc('get_user_id_by_email', {p_email: email})
 
@@ -126,9 +123,6 @@ export default {
         headers: {"Content-Type": "application/json"}
       })
     };
-
-    console.log("Cordic Email", cLoginResponse?.email)
-    console.log("Found User", foundUser)
 
 
 
@@ -229,7 +223,7 @@ export default {
           console.log('updated password: -> null ', updatePassword);
 
 
-        return new Response(JSON.stringify({ ok: true, details: 'user successfully synced' }), {
+        return new Response(JSON.stringify({ ok: true, details: 'user successfully synced', jwt: cLoginResponse.jwt }), {
           status: 200,
           headers: {"Content-Type": "application/json"}
         })
@@ -413,7 +407,7 @@ export default {
         })
       }
     
-      return new Response(JSON.stringify({ ok: true, details: 'user successfully migrated' }), {
+      return new Response(JSON.stringify({ok: true, details: 'user successfully migrated', jwt: cLoginResponse.jwt}), {
         status: 200,
         headers: {"Content-Type": "application/json"}
       })

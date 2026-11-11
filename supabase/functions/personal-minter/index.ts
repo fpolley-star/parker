@@ -83,7 +83,7 @@ const supabase = createClient(
   // Authenticate to Cordic
     const cordic_hello_request_body = {
       "verbVersion": "1.0",
-      "virtualDirectory": "Consumer"
+      "virtualDirectory": "iospassengerApp"
     };
     // Authenticate to Cordic
     const cordic_login_request_body = {

@@ -87,7 +87,6 @@ async function getCordicUserToken(email: string, password: string) {
   return authCordicUserResult.jwt;
 }
 
-// Log in to Cordic as Parker (the service account), returns Parker's Cordic JWT
 async function getParkerCred() {
   const getParkerCred_body = {
     "verbVersion": "1.0",
@@ -310,6 +309,33 @@ export default {
 
       // Supabase has been updated through the verify token, so now update cordic
       await updateCordic(userJWT, target, newValue);
+
+/*
+      const { data: dbgRows } = await supabaseAdmin
+      .from('cordic_logins')
+      .select('id, username, type')
+      .eq('username', currentEmail)
+
+      console.log("debug rows: ", dbgRows, JSON.stringify(currentEmail))
+*/
+      // Update cordic_logins table so future cordic token minters are referencing the new email
+      if (target === 'email') {
+      const {data: updateCLogin, error: updateCLogin_error} = await supabaseAdmin
+      .from('cordic_logins')
+      .update({username: newValue})
+      .eq('username', currentEmail)
+      .eq('type', 'personal')
+      .select('id')
+
+        if (updateCLogin_error) {
+          throw new Error("Failed to update cordic login: " + updateCLogin_error.message);
+        }
+        if (!updateCLogin?.length) {
+          console.log("No cordic_logins row found for " + currentEmail);
+        }
+
+        console.log("updated cordic login row: ", updateCLogin)
+      }
 
 
       return respond({ ok: true, Details: otpVerify.user });

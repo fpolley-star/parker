@@ -83,56 +83,33 @@ export default {
     console.log("cordic authentication successful: ", loginResult); 
 
 
-    // Query cordic_accounts table for this 'account_number'
 
-    const { data: accountsQuery, error: accountsQuery_error } = await supabaseAdmin
-    .from('cordic_accounts')
-    .select()
-    .eq("account_number", payload.accountNo)
-    .maybeSingle()
+    // Upsert cordic_accounts row for this account number
 
-    if (accountsQuery_error) {
-      console.log("cordic_accounts Query Failed", accountsQuery_error)
-    return new Response(JSON.stringify({ error: "Malformed JSON or server error", details: accountsQuery_error }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    })}
+    const accountNo = payload.accountNo.trim().toUpperCase()
 
-
-    let accountID
-
-    if (!accountsQuery) {
-      // no account create it with account number and references
-      // log id
-      const { data: insertAccount, error: insertAccount_error } = await supabaseAdmin
-        .from('cordic_accounts')
-        .insert({ 
-          account_number: payload?.accountNo, 
-          references: null, 
+    const { data: accountUpsert, error: accountUpsert_error } = await supabaseAdmin
+      .from('cordic_accounts')
+      .upsert(
+        {
+          account_number: accountNo,
           display_name: display_name,
-        })
-        .select()
-        .single()
-      
-    if (insertAccount_error) {
-      console.log("cordic_accounts Query Failed", insertAccount_error)
-    return new Response(JSON.stringify({ error: "Malformed JSON or server error", details: insertAccount_error }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    })}
+          is_card_account: !!loginResult?.isAccountCard,
+        },
+        { onConflict: 'account_number' }
+      )
+      .select('id')
+      .single()
 
-    accountID = insertAccount.id;
-
-
-    } else {
-     // account exists
-     // grab id
-     // update references & display name if needed
-     accountID = accountsQuery.id
-
-
-
+    if (accountUpsert_error) {
+      console.log("cordic_accounts Upsert Failed", accountUpsert_error)
+      return new Response(JSON.stringify({ error: "Malformed JSON or server error", details: accountUpsert_error }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      })
     }
+
+    const accountID = accountUpsert.id
 
 
     // Query cordic_logins table for this 'account_number' + 'username' -> Sees if we have a secret (encrupted password) for this account user
@@ -173,11 +150,12 @@ export default {
     const { data: insertLogin, error: insertLogin_error } = await supabaseAdmin
     .from('cordic_logins')
     .insert({ 
-      account_number: payload?.accountNo, 
-      username: payload?.username, 
+      account_number: payload?.accountNo.toUpperCase(), 
+      username: payload?.username.toUpperCase(), 
       secret_id: secretData, 
       account_id: accountID,
       cordic_user_id: cordic_user_id,
+      permissions: loginResult?.permissions || [],
       type: 'account' 
     })
     .select()
@@ -211,6 +189,21 @@ export default {
     })}
 
     console.log("Password Updated: ")
+
+    const {error: updatePerm_error} = await supabaseAdmin
+    .from('cordic_logins')
+    .update({ 
+      account_number: payload?.accountNo.toUpperCase(), 
+      username: payload?.username.toUpperCase(), 
+      account_id: accountID,
+      cordic_user_id: cordic_user_id,
+      permissions: loginResult?.permissions || [],
+    })
+    .eq('id', cordic_login_id)
+
+    if (updatePerm_error) {
+      console.log("Permissions failed to update for: " +  payload?.accountNo + ' ' + payload?.username)
+    }
     
   }
 

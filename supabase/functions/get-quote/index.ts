@@ -19,7 +19,6 @@ export default {
 try {
 
  console.log('_______________________');
-
   
   const payload = await req.json();
   const p_user_id = ctx.userClaims?.id;
@@ -149,7 +148,9 @@ if (bookingType === "account") {
       ...quoteFor,
       ringback: false, 
       textback: true, 
-      verbVersion: 6.0, 
+      verbVersion: "6.0",
+      app: "Parker.webflow",
+      device: "web",
       quotedEtaMins: 0, 
       quotedAvailMins: 0,
       waitReturn: false
@@ -182,7 +183,9 @@ if (bookingType === "account") {
       ...quoteFor,
       ringback: false, 
       textback: true, 
-      verbVersion: 6.0, 
+      verbVersion: "6.0",
+      app: "Parker.webflow",
+      device: "web",
       quotedEtaMins: 0, 
       quotedAvailMins: 0, 
       waitReturn: false

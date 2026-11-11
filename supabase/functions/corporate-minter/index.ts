@@ -80,11 +80,11 @@ Deno.serve(async (req) => {
       "account": cordic_account_number,
       "identifier": cordic_identifier,
       "password": cordic_password,
-      "appInstance": 4,
+      "appInstance": 14,
       "verbVersion": "1.1"
     };
 
-    const cordic_login_response = await fetch("https://www.parkercorporate.co.uk/UserMgmt/Consumer?credentials", {
+    const cordic_login_response = await fetch("https://www.parkercorporate.co.uk/UserMgmt/iospassengerApp?credentials", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
       permissions: false
     }
 
-    const cordic_bc_response = await fetch("https://www.parkercorporate.co.uk/UserMgmt/Consumer?getuserdetails", {
+    const cordic_bc_response = await fetch("https://www.parkercorporate.co.uk/UserMgmt/iospassengerApp?getuserdetails", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -153,7 +153,9 @@ Deno.serve(async (req) => {
 
   
     const bc_token = bc_result?.bookingCapabilities;
+    console.log("Booking Capabilities: ", bc_result);
     console.log("Booking Capabilities JWT: ", bc_token);
+    console.log('result jwt: ', result.jwt);
 
 
 
@@ -169,9 +171,9 @@ Deno.serve(async (req) => {
       body: JSON.stringify(pd_body),
     });
 
-
-    const pd_result = await cordic_pd_response?.json();
-    console.log("Payment Details JWT: ", pd_result)
+    console.log("Payment Details JWT 1: ", cordic_pd_response)
+    const pd_result = await cordic_pd_response?.json() || {};
+    console.log("Payment Details JWT 2: ", pd_result)
 
     if (pd_result?.errorCode) {
       console.log("cordic payment details request failed: ", cordic_pd_response);
@@ -210,6 +212,7 @@ Deno.serve(async (req) => {
     });
 
   } catch (err) {
+    console.log("corporate minter error: ", err)
     return new Response(JSON.stringify({ error: "Malformed JSON or server error", details: err.message }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
