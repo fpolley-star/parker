@@ -29,14 +29,14 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-   // Check if the user has access to this cordic_login
-    const {data: membership, error: membership_error} = await supabase
-    .from("cordic_memberships")
-    .select("*")
-    .eq("cordic_login_id", cordic_login_id)
-    .eq("user_id", user_id);
+    // Check if the user has access to this cordic_login
+    const { data: membership, error: membership_error } = await supabase
+      .from("cordic_memberships")
+      .select("*")
+      .eq("cordic_login_id", cordic_login_id)
+      .eq("user_id", user_id);
 
-    console.log("Membership check", {membership, membership_error});
+    console.log("Membership check", { membership, membership_error });
 
     if (membership_error || !membership || membership.length === 0) {
       return new Response(JSON.stringify({ error: "User does not have access to this cordic_login" }), {
@@ -94,34 +94,34 @@ Deno.serve(async (req) => {
 
     const result = await cordic_login_response.json();
     if (result.errorCode === 16) {
-      console.log("cordic authentication: invalid password"); 
+      console.log("cordic authentication: invalid password");
       return new Response(JSON.stringify({ error: "Invalid Password" }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
       });
     }
     if (result.errorCode === 18) {
-      console.log("cordic authentication: invalid username"); 
+      console.log("cordic authentication: invalid username");
       return new Response(JSON.stringify({ error: "Invalid Username" }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
       });
     }
     if (result.errorCode === 11) {
-      console.log("cordic authentication: invalid account number"); 
+      console.log("cordic authentication: invalid account number");
       return new Response(JSON.stringify({ error: "Invalid Account Number" }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
       });
     }
     if (result.errorCode) {
-      console.log("cordic authentication: invalid credentials"); 
+      console.log("cordic authentication: invalid credentials");
       return new Response(JSON.stringify({ error: "Invalid credentials" }), {
         status: 500,
         headers: { "Content-Type": "application/json" },
       });
     }
-    console.log("cordic authentication successful: ", result); 
+    console.log("cordic authentication successful: ", result);
 
 
     // GET BOOKING CAPABILITES
@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
       });
     }
 
-  
+
     const bc_token = bc_result?.bookingCapabilities;
     console.log("Booking Capabilities: ", bc_result);
     console.log("Booking Capabilities JWT: ", bc_token);
@@ -184,25 +184,36 @@ Deno.serve(async (req) => {
     }
 
 
-  if (cordic_login.account_id) {
-    const {data: updateReferences, error: updateReferences_error} = await supabase
-    .from('cordic_accounts')
-    .update({references: pd_result})
-    .eq('id', cordic_login.account_id);
 
-    if (updateReferences_error) {
-    console.log("Update Error: ", updateReferences_error)
-   };
-  };
+    if (cordic_login.account_id) {
+      const { data: updateReferences, error: updateReferences_error } = await supabase
+        .from('cordic_accounts')
+        .update({ references: pd_result })
+        .eq('id', cordic_login.account_id);
+
+      if (updateReferences_error) {
+        console.log("Update Refs Error: ", updateReferences_error)
+      };
+      
+
+      const { error: updatePerms_error } = await supabase
+        .from('cordic_logins')
+        .update({ permissions: result.permissions })
+        .eq('id', cordic_login_id);
+
+      if (updatePerms_error) {
+        console.log("Update Perms Error: ", updatePerms_error)
+      };
+    };
 
 
-    
-   console.log("Payment Details: ", pd_result);
+
+    console.log("Payment Details: ", pd_result);
 
 
-// Return the JWT and booking capabilities to the client
-    return new Response(JSON.stringify({ 
-      ok: true, 
+    // Return the JWT and booking capabilities to the client
+    return new Response(JSON.stringify({
+      ok: true,
       token: result.jwt,
       bookingCapabilities: bc_token,
       paymentDetails: pd_result
@@ -218,7 +229,7 @@ Deno.serve(async (req) => {
       headers: { "Content-Type": "application/json" },
     });
   }
-  });
+});
 
 /*
 curl -i -X POST "https://pszyyorcrbpdybquzsiy.supabase.co/functions/v1/corporate-minter" -H "Content-Type: application/json" -d '{"cordic_login_id":"d15fdd8b-a320-4737-83cd-7ce328567db", "user_id":"11e781b0-7164-416d-81e8-a1e95431ce8d"}'

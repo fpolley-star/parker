@@ -46,11 +46,6 @@ export default {
     const display_name = loginResult.accountName;
     const cordic_user_id = loginResult.accUserID;
 
-    console.log(payload.accountNo);
-    console.log(payload.username);
-
-
-
 
     if (loginResult.errorCode === 16) {
       console.log("cordic authentication: invalid password"); 
@@ -80,13 +75,19 @@ export default {
         headers: { "Content-Type": "application/json" },
       });
     }
-    console.log("cordic authentication successful: ", loginResult); 
+
+
+
+    const accountNo = payload.accountNo.trim().toUpperCase()
+    const uName = payload.username.trim().toUpperCase()
+    console.log(accountNo);
+    console.log(uName);
+    console.log("Step 1 cordic auth: ", loginResult); 
+    
 
 
 
     // Upsert cordic_accounts row for this account number
-
-    const accountNo = payload.accountNo.trim().toUpperCase()
 
     const { data: accountUpsert, error: accountUpsert_error } = await supabaseAdmin
       .from('cordic_accounts')
@@ -116,8 +117,8 @@ export default {
     const { data: queryData, error: queryData_error } = await supabaseAdmin
     .from('cordic_logins')
     .select()
-    .eq("account_number", payload.accountNo)
-    .eq("username", payload.username )
+    .eq("account_number", accountNo)
+    .eq("username", uName)
 
     if (queryData_error) {
       console.log("cordic_logins Query Failed", queryData_error)
@@ -134,8 +135,9 @@ export default {
     
     // IF queryData is empty -> brand nnew account 
   if (queryData.length === 0) {
+    console.log('Brand new account')
     // store password
-    const { data: secretData, error: secretData_error } = await supabaseAdmin.rpc("create_vault_secret", { secret: payload?.password, name: `${Date.now()}-${payload.accountNo}-${payload.username}`, description: ''})
+    const { data: secretData, error: secretData_error } = await supabaseAdmin.rpc("create_vault_secret", { secret: payload?.password, name: `${Date.now()}-${payload.accountNo}-${uName}`, description: ''})
 
 
     if (secretData_error ) {
@@ -150,8 +152,8 @@ export default {
     const { data: insertLogin, error: insertLogin_error } = await supabaseAdmin
     .from('cordic_logins')
     .insert({ 
-      account_number: payload?.accountNo.toUpperCase(), 
-      username: payload?.username.toUpperCase(), 
+      account_number: accountNo, 
+      username: uName, 
       secret_id: secretData, 
       account_id: accountID,
       cordic_user_id: cordic_user_id,
@@ -176,7 +178,7 @@ export default {
     // connect the user into the account by establishing a memebrship row with the userrs id and the insertLogin row id
 
   } else { 
-
+    console.log('Found account')
     // FOUND ACCOUNT ROW: update self heal password
     cordic_login_id = queryData[0].id;
     const {data: healPassword, error: healPassword_error} = await supabaseAdmin.rpc("update_vault_secret", { p_secret_id: queryData[0].secret_id, p_new_secret: payload?.password} )
@@ -193,8 +195,8 @@ export default {
     const {error: updatePerm_error} = await supabaseAdmin
     .from('cordic_logins')
     .update({ 
-      account_number: payload?.accountNo.toUpperCase(), 
-      username: payload?.username.toUpperCase(), 
+      account_number: accountNo, 
+      username: uName, 
       account_id: accountID,
       cordic_user_id: cordic_user_id,
       permissions: loginResult?.permissions || [],
