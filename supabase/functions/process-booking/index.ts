@@ -13,6 +13,11 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
 
+  const supabaseSecret = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["super_secret"],
+  );
+
   const payload = await req.json()
   const record = payload.record;
   const record_id = record.id;
@@ -133,6 +138,8 @@ Deno.serve(async (req) => {
     const via = record.via;
     const p_cordic_login_id = record.cordic_login_id;
     const payment = record.payment;
+    const cancelJobId = record.cancel_job_id;
+
 
     const cardObj = record.card_token
     let card = null;
@@ -165,10 +172,15 @@ Deno.serve(async (req) => {
     })
     let paxListMemo = '';
     (record.pax_list || []).forEach(pax => {
-      const title = pax.title ? `${pax.title}. ` : ''
+      const title = pax.title ? `${pax.title}. ` : ''; 
       const paxString = `Name: ${title}${pax.first_name || ''} ${pax.last_name || ''} \nEmail: ${pax.email || ''} \nPhone: ${pax.phone || ''}\n\n`;
       paxListMemo = paxListMemo + paxString;
     })
+
+    let cancelledMsg = cancelJobId ? `Booking is an amendment of ${cancelJobId} || `: '';
+    if (cancelJobId) {
+      console.log('IS AMENDING JOB: ', cancelJobId)
+    }
 
     console.log('For Guest: ', for_guest)
     console.log('Guest Detials: ', guestDetails)
@@ -241,8 +253,8 @@ Deno.serve(async (req) => {
         textback: true,
         verbVersion: "6.0",
         app: "Parker.webflow",
-        device: for_guest ? `Booked by: \nName: ${full_name} \nPhone: ${phone} \nEmail: ${email} \n\nBooked for: \n${paxListMemo} \n\nWeb`
-          : `Booker travelling with: \n${paxListMemo} \n\n'Web`,
+        device: for_guest ? `${cancelledMsg}Booked by: \nName: ${full_name} \nPhone: ${phone} \nEmail: ${email} \n\nBooked for: \n${paxListMemo} \n\nWeb`
+          : `${cancelledMsg}Booker travelling with: \n${paxListMemo} \n\n'Web`,
         quotedEtaMins: 0,
         quotedAvailMins: 0,
         notes: notes,
@@ -282,8 +294,8 @@ Deno.serve(async (req) => {
         textback: true,
         verbVersion: "6.0",
         app: "Parker.webflow",
-        device: for_guest ? `Booked by: \nName: ${full_name} \nPhone: ${phone} \nEmail: ${email} \n\nBooked for: \n${paxListMemo} \n\nWeb`
-          : `Booker travelling with: \n${paxListMemo} \n\n'Web`,
+        device: for_guest ? `${cancelledMsg}Booked by: \nName: ${full_name} \nPhone: ${phone} \nEmail: ${email} \n\nBooked for: \n${paxListMemo} \n\nWeb`
+          : `${cancelledMsg}Booker travelling with: \n${paxListMemo} \n\n'Web`,
         quotedEtaMins: 0,
         quotedAvailMins: 0,
         notes: notes,
@@ -349,6 +361,21 @@ Deno.serve(async (req) => {
 
     }
 
+    if (cancelJobId) {
+      const { data: jobCancel, error: jobCancel_error }  = await supabaseSecret.functions.invoke('cancel-job', { 
+        body: {
+        loginID: p_cordic_login_id,
+        jobID: cancelJobId,
+        reason: `Passengaer ammended this booking, rebooked under job #${cordicBookingResult.jobID || 'JOB ID NOT CAUGHT' }`
+        }
+     })
+
+     if (jobCancel_error || jobCancel.cancelJobResult.errorCode !== 0) {
+      console.log("FAILED to cancel Job: ", cancelJobId, jobCancel_error )
+     } else {
+      console.log("Amended & Canceled Job: ", cancelJobId, )
+     }
+    };
 
     console.log("Booking updated");
     return new Response(JSON.stringify({ ok: true, jobID: cordicBookingResult.jobID }), {
